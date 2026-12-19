@@ -1,0 +1,23 @@
+# Build inputs and outputs. A working copy holds the web build and the reh-web
+# package assembled from it — hundreds of megabytes, reproducible locally, none
+# of it ours to publish. `vscode/` is not here: it is a submodule, so the parent
+# records only which upstream commit it pins, never its contents.
+/vscode-web/
+/vscode-web-sw-serve/
+/reh-pkg/
+
+# Dependencies.
+node_modules/
+
+# Exploration scripts from before the plugin approach was settled. They are
+# superseded by `plugin/` and hardcode absolute paths; kept out of the tree
+# rather than deleted while that is still worth revisiting.
+/fsa-probe.mjs
+/serve-vscode-web.mjs
+
+# Scratch.
+*.log
+.DS_Store
+
+# Editor and agent state for whoever is working in the tree, not part of it.
+.claude/

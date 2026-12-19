@@ -1,0 +1,10 @@
+# The @januory/dsh-vscode bundle layer.
+#
+# `rehDir` is deliberately absent: the reh-web package is a local source build,
+# not an npm artifact, so its location is deployment-specific. Set it here, or
+# export DSH_VSCODE_REH_DIR, or override this row from the profile's own
+# cordis.patch.yml — a patch replaces a row's whole config, so a user override
+# must restate `rehDir` too.
+- insert:
+    - id: vscode-web
+      name: '@januory/dsh-vscode'

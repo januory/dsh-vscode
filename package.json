@@ -1,0 +1,8 @@
+{
+  "name": "dsh-vscode",
+  "private": true,
+  "description": "Assembly and plugin sources for embedding the VS Code web client in DeepSeek Harness",
+  "dependencies": {
+    "@vscode/vsce-sign": "2.1.1"
+  }
+}

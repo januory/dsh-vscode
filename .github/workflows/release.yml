@@ -1,0 +1,86 @@
+# 一键手动发布（workflow_dispatch，零输入）：
+#   版本号直接取自 plugin/package.json —— 发版前先在 main 上提交改好的 version。
+#   1. 语法检查 + 进程池单元测试（tools/ 下的 CDP 探针要真实 Chrome，不进 CI）
+#   2. 校验 v<version> tag 尚未存在（防止重复发布）
+#   3. npm publish（provenance，只发 @januory/dsh-vscode）
+#   4. 打 v<version> tag 并推送
+#   5. 用 --generate-notes 创建 GitHub Release
+#
+# 发布的是 plugin/ 目录本身：npm 包的根就是插件的根，`dsh.bundle.patch` 和
+# `exports` 里的相对路径才指向正确的文件。仓库根目录的 README、scripts/、
+# tools/ 和 vscode 子模块都不进 tarball。
+#
+# 前提：仓库 Secrets 中配置 NPM_TOKEN（npm automation token 或带 publish 权限的 granular token）。
+
+name: release
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write # push tag、创建 GitHub Release
+  id-token: write # npm publish provenance（npmjs 公开包）
+
+concurrency:
+  group: npm-release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: plugin
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          registry-url: https://registry.npmjs.org/
+
+      # Globs rather than a list: a new module left off a list is skipped
+      # silently, and a package that cannot load is exactly what `files` in
+      # package.json has already let through once.
+      - name: Syntax-check the plugin
+        run: |
+          for file in *.js *.mjs; do
+            [ -e "$file" ] || continue
+            node --check "$file"
+          done
+
+      # No browser and no dsh: it spawns stand-in children. The CDP probes in
+      # the same directory are the part that needs a real Chrome.
+      - name: Test the reh pool
+        run: node "$GITHUB_WORKSPACE/tools/test-reh-pool.mjs"
+
+      - name: Read version and guard duplicate release
+        id: version
+        run: |
+          version="$(node -p "require('./package.json').version")"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "tag=v$version" >> "$GITHUB_OUTPUT"
+          if git rev-parse -q --verify "refs/tags/v$version" > /dev/null; then
+            echo "::error::v$version 已发布过（tag 已存在）；请先在 plugin/package.json 中把 version 改成新版本并提交，再重新触发"
+            exit 1
+          fi
+
+      - name: Publish to npm
+        run: npm publish --provenance --access public
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+
+      - name: Create and push tag
+        run: |
+          cd "$GITHUB_WORKSPACE"
+          git tag "v${{ steps.version.outputs.version }}"
+          git push origin "refs/tags/v${{ steps.version.outputs.version }}"
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "${{ steps.version.outputs.tag }}" --generate-notes

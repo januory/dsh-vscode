@@ -1,0 +1,45 @@
+{
+  "name": "@januory/dsh-vscode",
+  "version": "0.1.0",
+  "description": "Embeds the full VS Code web client in the dsh right Sidebar, opening the Session's workspace automatically",
+  "type": "module",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/januory/dsh-vscode.git"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "main": "index.js",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "reh-pool.mjs",
+    "reh-proxy.mjs",
+    "cordis.patch.yml",
+    "README.md",
+    "README.zh.md"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-primitives",
+        "@deepseek-ai/dsh-client-ui-sidebar-right",
+        "@deepseek-ai/dsh-client-ui-slots"
+      ]
+    }
+  },
+  "comments": {
+    "versionGate": "Deliberately no engines.dsh: dsh 0.3.0-rc.3 is a prerelease, which no >=0.3.0 range admits, so a declared range makes the compatibility preflight disable this row on every rc build.",
+    "files": "Every module `index.js` reaches must be listed here. `reh-proxy.mjs` was once missing and would have published a package that cannot load."
+  }
+}

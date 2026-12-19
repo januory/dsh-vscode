@@ -1,0 +1,12 @@
+# Local test overlay: inserts this plugin by path instead of by package name,
+# so a source checkout can be booted without installing it into a profile.
+#
+#   node --import tsx/esm apps/cli/src/bin.ts web \
+#     --patch /Volumes/Data/Projects/GitHub/dsh-vscode/plugin/overlay.local.yml
+#
+# `name` is anchored beside this file, so the two halves resolve from this directory.
+- insert:
+    - id: vscode-web
+      name: ./index.js
+      config:
+        rehDir: /Volumes/Data/Projects/GitHub/dsh-vscode/reh-pkg
